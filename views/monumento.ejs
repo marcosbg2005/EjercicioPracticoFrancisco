@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"/>
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <div class="container mt-4 mb-5">
+        <h1 class="text-primary"><%= title %></h1>
+        <h2 class="text-secondary mb-4">Monumentos de Málaga</h2>
+        
+        <div id="mapDetalle" style="height: 350px; border-radius: 8px;" class="shadow-sm mb-4"></div>
+        
+        <table class="table table-bordered table-striped bg-white shadow-sm">
+            <tbody>
+                <tr>
+                    <th style="width: 15%;" class="text-nowrap">NOMBRE</th>
+                    <td><%= lugar.nombre %></td>
+                </tr>
+                <tr>
+                    <th>DIRECCION</th>
+                    <td><%= lugar.direccion %></td>
+                </tr>
+                <tr>
+                    <th>DESCRIPCION</th>
+                    <td style="text-align: justify;"><%= lugar.descripcion %></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div class="d-flex gap-2">
+            <a href="/" class="btn btn-secondary mt-2">Volver</a>
+            <button id="btn-add-favorito" class="btn btn-warning mt-2">⭐ Añadir a Favoritos</button>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2/dist/sweetalert2.all.min.js"></script>
+    
+    <script>
+        // SOLUCIÓN AL ERROR: Envolvemos en comillas y usamos parseFloat para que sea 100% seguro en JS
+        const lat = parseFloat("<%= lugar.lat %>");
+        const lng = parseFloat("<%= lugar.lng %>");
+        
+        const map = L.map('mapDetalle').setView([lat, lng], 17);
+        
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+        
+        L.marker([lat, lng]).addTo(map).bindPopup('<b><%= lugar.nombre %></b>').openPopup();
+
+        // LOGICA DE FAVORITOS (LOCALSTORAGE)
+        document.getElementById('btn-add-favorito').addEventListener('click', () => {
+            // Leemos el array de favoritos, o creamos uno vacío si no existe
+            let favoritos = JSON.parse(localStorage.getItem('misFavoritos')) || [];
+            const nombreMonumento = "<%= lugar.nombre %>";
+
+            if (!favoritos.includes(nombreMonumento)) {
+                favoritos.push(nombreMonumento);
+                localStorage.setItem('misFavoritos', JSON.stringify(favoritos));
+                Swal.fire('¡Guardado!', `${nombreMonumento} añadido a tus favoritos.`, 'success');
+            } else {
+                Swal.fire('Información', 'Este monumento ya está en tus favoritos.', 'info');
+            }
+        });
+    </script>
+</body>
+</html>

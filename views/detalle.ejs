@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"/>
+</head>
+<body class="bg-light">
+
+    <div class="container mt-4">
+        <h1><%= title %></h1>
+        <h3 class="text-primary mb-4"><%= lugar.nombre %></h3>
+
+        <div class="card mb-4">
+            <div class="card-body p-0">
+                 <div id="mapDetalle" style="height: 300px; width: 100%;"></div>
+            </div>
+        </div>
+
+        <table class="table table-bordered bg-white">
+            <thead class="table-dark">
+                <tr>
+                    <th scope="col">Campo</th>
+                    <th scope="col">Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">Nombre</th>
+                    <td><%= lugar.nombre %></td>
+                </tr>
+                <tr>
+                    <th scope="row">Dirección</th>
+                    <td><%= lugar.direccion %></td>
+                </tr>
+                <tr>
+                    <th scope="row">Descripción</th>
+                    <td style="text-align: justify;"><%= lugar.descripcion %></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <a href="javascript:history.back()" class="btn btn-secondary mt-3">Volver</a>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script>
+        // Script inline simple para cargar el mapa de detalle
+        document.addEventListener("DOMContentLoaded", () => {
+            // Usamos parseFloat y comillas para evitar errores si los datos fallan
+            const lat = parseFloat("<%= lugar.lat %>");
+            const lng = parseFloat("<%= lugar.lng %>");
+            const nombre = "<%= lugar.nombre %>";
+
+            if (!isNaN(lat) && !isNaN(lng)) {
+                const mapDetalle = L.map('mapDetalle').setView([lat, lng], 16);
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(mapDetalle);
+                L.marker([lat, lng]).addTo(mapDetalle).bindPopup(`<b>${nombre}</b>`).openPopup();
+            }
+        });
+    </script>
+</body>
+</html>
